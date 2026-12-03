@@ -1,0 +1,22 @@
+[package]
+name = "pasta"
+version = "2.0.0"
+edition = "2024"
+
+[dependencies]
+memchr = "2"
+objc2 = "0.6.5"
+objc2-foundation = { version = "0.3.2", default-features = false, features = ["std", "NSArray", "NSDictionary", "NSString", "NSEnumerator", "NSProcessInfo","NSCharacterSet"] }
+objc2-service-management = { version = "0.3.2", default-features = false, features = ["std","SMAppService","objc2-foundation","objc2"] }
+objc2-core-graphics = { version = "0.3.2", default-features = false, features = ["CGImage"] }
+objc2-vision = { version = "0.3.2", default-features = false, features = ["std","VNRecognizeTextRequest","VNObservation","VNRequest","VNRequestHandler","objc2-core-graphics"] }
+rusqlite = { version = "0.43.0", default-features = false }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+unicode-normalization = "0.1.26"
+unicode-segmentation = "1.13.3"
+objc2-app-kit = { version = "0.3.2", default-features = false, features = ["std", "NSPasteboard", "NSPasteboardItem", "NSImage", "NSImageRep", "NSBitmapImageRep", "NSWorkspace", "NSRunningApplication"] }
+tempfile = "3.27.0"
+
+[lib]
+crate-type = ["rlib", "staticlib"]

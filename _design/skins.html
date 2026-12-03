@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8">
+<title>Pasta · 皮肤总览（5 套）</title>
+<style>
+/* ============================================================
+   Pasta 皮肤总览 · 与 Sources/Pasta/Theme.swift 同步（2026-08-12）
+   ------------------------------------------------------------
+   5 套 = 夜青（默认深）/ 纯墨 / 宣纸 / 轻霜（默认浅，晨光退役
+   后继位）/ 随色（机制型，跟随系统强调色）。蜜柑同轮删除。
+   决策过程见文末档案摘要。色值即 Theme.swift 落码值。
+   ============================================================ */
+:root{
+  --doc-bg:#101317;--doc-panel:#171b21;--doc-line:rgba(255,255,255,.08);
+  --doc-fg:rgba(255,255,255,.92);--doc-dim:rgba(255,255,255,.55);--doc-faint:rgba(255,255,255,.38);
+  --mono:ui-monospace,"SF Mono",Menlo,monospace;
+  --sys:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--doc-bg);color:var(--doc-fg);font-family:var(--sys);-webkit-font-smoothing:antialiased;padding:64px 0 100px}
+.wrap{width:1400px;margin:0 auto}
+.doc-kicker{font-family:var(--mono);font-size:12px;letter-spacing:.35em;color:#189EF2;margin-bottom:14px}
+.doc-title{font-size:40px;font-weight:700}
+.doc-sub{margin-top:12px;font-size:14.5px;color:var(--doc-dim);line-height:1.75;max-width:880px}
+.doc-sub strong{color:var(--doc-fg)}
+section{margin-top:64px}
+.sec-head{display:flex;align-items:baseline;gap:12px;border-bottom:1px solid var(--doc-line);padding-bottom:12px;margin-bottom:14px}
+.sec-num{font-family:var(--mono);font-size:13px;color:#189EF2}
+.sec-title{font-size:23px;font-weight:700}
+.sec-id{font-family:var(--mono);font-size:12px;color:var(--doc-faint)}
+.sec-note{margin-left:auto;font-size:12px;color:var(--doc-faint)}
+.rationale{font-size:13.5px;color:var(--doc-dim);line-height:1.8;max-width:920px;margin:0 0 16px}
+.rationale em{color:var(--doc-fg);font-style:normal;font-weight:600}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.chip{display:flex;align-items:center;gap:7px;background:var(--doc-panel);border:1px solid var(--doc-line);border-radius:7px;padding:6px 10px}
+.chip .sw{width:16px;height:16px;border-radius:4px;border:1px solid rgba(255,255,255,.15)}
+.chip .nm{font-size:11.5px;color:var(--doc-dim)}
+.chip .hx{font-family:var(--mono);font-size:10.5px;color:var(--doc-faint)}
+
+/* ---------- 面板骨架（真实尺度） ---------- */
+.stage{border-radius:12px;overflow:hidden;border:1px solid var(--doc-line)}
+.desktop{height:100px}
+.shelf{position:relative;border-top:1px solid var(--top-edge)}
+.shelf .bgfill{position:absolute;inset:0;background:var(--shelf)}
+.shelf .glowfill{position:absolute;inset:0;background:radial-gradient(720px 130px at 50% -40px,var(--glow),transparent 70%)}
+.shelf>*{position:relative}
+.toolbar{height:48px;display:flex;align-items:center;padding:0 16px;gap:14px}
+.search{display:flex;align-items:center;gap:8px;color:var(--stext);font-size:16px;width:280px}
+.search svg{width:15px;height:15px;stroke:var(--stext);fill:none;stroke-width:2}
+.tabs{display:flex;gap:6px}
+.tab{font-size:12px;color:var(--stext);padding:5px 13px;border-radius:7px}
+.tab.on{background:var(--acc-wash);color:var(--acc-text);box-shadow:inset 0 0 0 1px var(--acc-line)}
+.count{margin-left:auto;font-size:11px;color:var(--stext)}
+.cards{display:flex;gap:16px;padding:6px 16px 16px;overflow:hidden}
+.card{width:214px;height:250px;flex:none;background:var(--card);border-radius:12px;position:relative;
+  border:1px solid var(--card-border);box-shadow:var(--card-shadow);padding:12px}
+.card.sel{border:1.5px solid var(--accent);box-shadow:0 0 0 3px var(--acc-ring),var(--card-shadow)}
+.card .meta{display:flex;align-items:center;gap:6px;color:var(--card-dim);font-size:11px}
+.card .meta .type{color:var(--tp-fg,var(--acc-text));background:var(--tp-wash,transparent);font-weight:600;padding:1px 4px;border-radius:3px}
+.card .meta .appdot{margin-left:auto;width:14px;height:14px;border-radius:4px}
+.card .body{margin-top:9px;color:var(--card-fg);font-size:14px;line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+.card .body.mono{font-family:var(--mono);font-size:12.5px}
+.card .body.link{color:var(--acc-text);text-decoration:underline}
+.card .body.big{font-size:14px;font-weight:500}
+.card .foot{position:absolute;left:12px;right:12px;bottom:10px;display:flex;justify-content:space-between;color:var(--card-faint);font-size:11px}
+.card .thumb{margin-top:9px;height:130px;border-radius:6px;background:linear-gradient(150deg,#3d5d84,#5f83ad);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);position:relative;overflow:hidden}
+.card .thumb i{position:absolute;left:12px;right:12px;height:5px;border-radius:2px;background:rgba(255,255,255,.5)}
+.hintbar{height:28px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--stext);
+  background:var(--hint-bg);border-top:1px solid var(--hint-line)}
+.hintbar b{color:var(--ptext);font-weight:600}
+
+/* ============ 1 · 夜青 midnight（默认） ============ */
+.t-mid{--shelf:rgba(38,43,54,.42);--top-edge:rgba(255,255,255,.16);--glow:rgba(24,158,242,.13);
+  --ptext:rgba(255,255,255,.95);--stext:rgba(255,255,255,.55);
+  --accent:#189EF2;--acc-text:#189EF2;--acc-wash:rgba(24,158,242,.16);--acc-line:rgba(24,158,242,.45);--acc-ring:rgba(24,158,242,.30);
+  --card:#2C2E35;--card-fg:rgba(255,255,255,.94);--card-dim:rgba(255,255,255,.62);--card-faint:rgba(255,255,255,.50);
+  --card-border:rgba(255,255,255,.10);--card-shadow:0 6px 14px rgba(0,0,0,.36);
+  --hint-bg:rgba(0,0,0,.22);--hint-line:rgba(255,255,255,.06)}
+.t-mid .desktop{background:linear-gradient(160deg,#1d2c38 0%,#14202c 55%,#0d151e 100%)}
+
+/* ============ 2 · 纯墨 ink（OLED） ============ */
+.t-ink{--shelf:rgba(0,0,0,.78);--top-edge:rgba(255,255,255,.10);--glow:rgba(232,201,122,.06);
+  --ptext:rgba(255,255,255,.93);--stext:rgba(255,255,255,.52);
+  --accent:#E8C97A;--acc-text:#E8C97A;--acc-wash:rgba(232,201,122,.13);--acc-line:rgba(232,201,122,.45);--acc-ring:rgba(232,201,122,.26);
+  --card:#1D1D20;--card-fg:rgba(255,255,255,.93);--card-dim:rgba(255,255,255,.60);--card-faint:rgba(255,255,255,.48);
+  --card-border:rgba(255,255,255,.08);--card-shadow:0 8px 18px rgba(0,0,0,.55);
+  --hint-bg:rgba(0,0,0,.4);--hint-line:rgba(255,255,255,.04)}
+.t-ink .desktop{background:linear-gradient(160deg,#17130e 0%,#0c0a08 60%,#000 100%)}
+
+/* ============ 3 · 宣纸 ricepaper（中性纸感） ============ */
+.t-xz{--shelf:rgba(246,245,240,.94);--top-edge:rgba(255,255,255,.90);--glow:rgba(193,59,46,.07);
+  --ptext:#262523;--stext:#5A5850;
+  --accent:#C13B2E;--acc-text:#A02A1F;--acc-wash:rgba(193,59,46,.08);--acc-line:rgba(193,59,46,.42);--acc-ring:rgba(193,59,46,.22);
+  --card:#FCFBF6;--card-fg:#262523;--card-dim:#5C5A52;--card-faint:#6E6B62;
+  --card-border:rgba(38,37,35,.10);--card-shadow:0 3px 10px rgba(60,55,40,.12);
+  --hint-bg:rgba(38,37,35,.04);--hint-line:rgba(38,37,35,.08)}
+.t-xz .desktop{background:linear-gradient(160deg,#b9b5aa 0%,#cfccc2 55%,#e5e2d8 100%)}
+
+/* ============ 4 · 轻霜 frost（亮超薄玻璃 · 本档深底即黑壁纸最不利合成） ============ */
+.t-fr{--shelf:rgba(255,255,255,.55);--top-edge:rgba(255,255,255,.95);--glow:rgba(18,116,178,.08);
+  --ptext:#1F2429;--stext:#21262B;
+  --accent:#1274B2;--acc-text:#0F639A;--acc-wash:rgba(18,116,178,.12);--acc-line:rgba(18,116,178,.45);--acc-ring:rgba(18,116,178,.22);
+  --card:#FFFFFF;--card-fg:#1F2429;--card-dim:rgba(0,0,0,.62);--card-faint:rgba(0,0,0,.54);
+  --card-border:rgba(20,40,60,.10);--card-shadow:0 4px 12px rgba(20,45,85,.16);
+  --hint-bg:rgba(255,255,255,.30);--hint-line:rgba(20,40,60,.08)}
+.t-fr .desktop{background:linear-gradient(150deg,#e8734a 0%,#d9975c 30%,#7fae9b 65%,#4a7d9e 100%)}
+
+/* ============ 5 · 随色 syscolor（跟随系统强调色 · 示例紫） ============ */
+.t-sc{--shelf:rgba(242,243,245,.72);--top-edge:rgba(255,255,255,.92);--glow:rgba(125,79,190,.10);
+  --ptext:#232529;--stext:#3A3D42;
+  --accent:#7D4FBE;--acc-text:#5E3792;--acc-wash:rgba(125,79,190,.10);--acc-line:rgba(125,79,190,.45);--acc-ring:rgba(125,79,190,.24);
+  --card:#FFFFFF;--card-fg:#232529;--card-dim:#55585F;--card-faint:#66696F;
+  --card-border:rgba(35,37,41,.09);--card-shadow:0 4px 12px rgba(30,32,40,.14);
+  --hint-bg:rgba(35,37,41,.04);--hint-line:rgba(35,37,41,.08)}
+.t-sc .desktop{background:linear-gradient(160deg,#b4a8cf 0%,#cabfd9 45%,#e0dbe8 100%)}
+</style></head><body>
+
+<div class="wrap">
+  <div>
+    <div class="doc-kicker">PASTA · SKINS OVERVIEW</div>
+    <div class="doc-title">皮肤总览 <span style="font-weight:300;color:var(--doc-dim)">· 5 套 · 与 Theme.swift 同步</span></div>
+    <p class="doc-sub">2026-08-12 收敛后的五套正交阵容：底色（深蓝灰/纯黑/冷白/奶油渐变/纸白）、accent（蓝/金/蓝/橙/朱）、
+    结构互不重复，任意两套眯眼可辨。通用机制：<strong>typeTints</strong>（链接/图片/邮箱类型词分色，wash 淡底 + AA 字色）、
+    <strong>accentText</strong>(亮 accent 的文字级深档）。所有色值即落码值；对比度实算注释在 Theme.swift。</p>
+  </div>
+
+  <section class="t-mid">
+    <div class="sec-head"><span class="sec-num">01</span><h2 class="sec-title">夜青</h2><span class="sec-id">midnight · 默认 · 深</span><span class="sec-note">品牌蓝本色 · 类型三色分流</span></div>
+    <div class="stage"><div class="desktop"></div><div class="shelf"><div class="bgfill"></div><div class="glowfill"></div><div class="toolbar"><div class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 L14 14"/></svg><span>搜索剪贴历史…</span></div><div class="tabs"><span class="tab on">剪贴板</span><span class="tab">常用</span></div><span class="count">42 条</span></div><div class="cards" data-shelf data-tints="mid"></div><div class="hintbar"><span><b>↩</b> 粘贴 · <b>⌥↩</b> 纯文本 · <b>⌘P</b> 常用 · 按住 <b>⌘</b> 更多</span></div></div></div>
+    <div class="chips">
+      <div class="chip"><span class="sw" style="background:#262B36"></span><span class="nm">面板</span><span class="hx">#262B36 @.42</span></div>
+      <div class="chip"><span class="sw" style="background:#2C2E35"></span><span class="nm">卡</span><span class="hx">#2C2E35</span></div>
+      <div class="chip"><span class="sw" style="background:#189EF2"></span><span class="nm">accent · 品牌蓝</span><span class="hx">#189EF2</span></div>
+      <div class="chip"><span class="sw" style="background:#6FBFF5"></span><span class="nm">链接</span><span class="hx">#6FBFF5</span></div>
+      <div class="chip"><span class="sw" style="background:#E8B45C"></span><span class="nm">图片</span><span class="hx">#E8B45C</span></div>
+      <div class="chip"><span class="sw" style="background:#6FD3A8"></span><span class="nm">邮箱</span><span class="hx">#6FD3A8</span></div>
+    </div>
+  </section>
+
+  <section class="t-ink">
+    <div class="sec-head"><span class="sec-num">02</span><h2 class="sec-title">纯墨</h2><span class="sec-id">ink · OLED</span><span class="sec-note">描边 8% · 一色金纪律（刻意无类型分色）</span></div>
+    <div class="stage"><div class="desktop"></div><div class="shelf"><div class="bgfill"></div><div class="glowfill"></div><div class="toolbar"><div class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 L14 14"/></svg><span>搜索剪贴历史…</span></div><div class="tabs"><span class="tab on">剪贴板</span><span class="tab">常用</span></div><span class="count">42 条</span></div><div class="cards" data-shelf></div><div class="hintbar"><span><b>↩</b> 粘贴 · <b>⌥↩</b> 纯文本 · <b>⌘P</b> 常用 · 按住 <b>⌘</b> 更多</span></div></div></div>
+    <div class="chips">
+      <div class="chip"><span class="sw" style="background:#000"></span><span class="nm">面板</span><span class="hx">#000 @.78</span></div>
+      <div class="chip"><span class="sw" style="background:#1D1D20"></span><span class="nm">卡</span><span class="hx">#1D1D20 · 边 white@.08</span></div>
+      <div class="chip"><span class="sw" style="background:#E8C97A"></span><span class="nm">accent · OLED 金</span><span class="hx">#E8C97A</span></div>
+    </div>
+  </section>
+
+  <section class="t-xz">
+    <div class="sec-head"><span class="sec-num">03</span><h2 class="sec-title">宣纸</h2><span class="sec-id">ricepaper · 浅 · 新增</span><span class="sec-note">书房宣纸 + 一枚印章 · 中性纸感</span></div>
+    <p class="rationale">第三种浅色：不是奶油的暖也不是雪的冷，是 <em>chroma≈0 的纸白</em>。墨字、铅笔灰元信息，
+    唯一的颜色是印泥朱 accent；类型分色走低饱和印刷感（印刷蓝/赭石/竹绿）。第三轮四方向探索（skins-explore-v3.html）中被采纳的一支。</p>
+    <div class="stage"><div class="desktop"></div><div class="shelf"><div class="bgfill"></div><div class="glowfill"></div><div class="toolbar"><div class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 L14 14"/></svg><span>搜索剪贴历史…</span></div><div class="tabs"><span class="tab on">剪贴板</span><span class="tab">常用</span></div><span class="count">42 条</span></div><div class="cards" data-shelf data-tints="xz"></div><div class="hintbar"><span><b>↩</b> 粘贴 · 按住 <b>⌘</b> 全部快捷键</span></div></div></div>
+    <div class="chips">
+      <div class="chip"><span class="sw" style="background:#F6F5F0"></span><span class="nm">宣纸白</span><span class="hx">#F6F5F0 @.94（chroma≈0）</span></div>
+      <div class="chip"><span class="sw" style="background:#C13B2E"></span><span class="nm">accent · 印泥朱</span><span class="hx">#C13B2E · 文字档 #A02A1F</span></div>
+      <div class="chip"><span class="sw" style="background:#F0EEE5"></span><span class="nm">hover · 纸面压深</span><span class="hx">#F0EEE5 · 可辨比 1.12</span></div>
+      <div class="chip"><span class="sw" style="background:#1F5FA0"></span><span class="nm">链接 · 印刷蓝</span><span class="hx">#1F5FA0/#E7EEF8</span></div>
+      <div class="chip"><span class="sw" style="background:#8A5A28"></span><span class="nm">图片 · 赭石</span><span class="hx">#8A5A28/#F6EBDD</span></div>
+      <div class="chip"><span class="sw" style="background:#3A7048"></span><span class="nm">邮箱 · 竹绿</span><span class="hx">#3A7048/#E5F1E6</span></div>
+    </div>
+  </section>
+
+  <section class="t-fr">
+    <div class="sec-head"><span class="sec-num">04</span><h2 class="sec-title">轻霜</h2><span class="sec-id">frost · 默认浅（晨光继位）</span><span class="sec-note">真透明 · 壁纸颜色即氛围 · 「跟随系统」浅色分身</span></div>
+    <p class="rationale">白 @0.55 超薄亮玻璃（晨光是 0.74）。黑壁纸最不利合成下没有「次级灰」的余量——工具条文字全部收敛到近墨
+    （实算 4.55–4.67），层级改由字重表达（&lt;0.6 透明度自动升 medium，vibrancy 补偿机制）；白实卡不犯浅透明叠浅透明禁区。
+    apple-design 第四轮探索（skins-explore-v4.html §02）被采纳。</p>
+    <div class="stage"><div class="desktop"></div><div class="shelf"><div class="bgfill"></div><div class="glowfill"></div><div class="toolbar"><div class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 L14 14"/></svg><span>搜索剪贴历史…</span></div><div class="tabs"><span class="tab on">剪贴板</span><span class="tab">常用</span></div><span class="count">42 条</span></div><div class="cards" data-shelf data-tints="fr"></div><div class="hintbar"><span><b>↩</b> 粘贴 · 按住 <b>⌘</b> 全部快捷键</span></div></div></div>
+    <div class="chips">
+      <div class="chip"><span class="sw" style="background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.2)"></span><span class="nm">超薄亮玻璃</span><span class="hx">white @.55（本档为黑后景最不利合成）</span></div>
+      <div class="chip"><span class="sw" style="background:#1274B2"></span><span class="nm">accent · 品牌蓝</span><span class="hx">#1274B2（与晨光同族，材质区分）</span></div>
+      <div class="chip"><span class="sw" style="background:#21262B"></span><span class="nm">工具条近墨 + medium</span><span class="hx">#21262B · 黑后景 4.55</span></div>
+    </div>
+  </section>
+
+  <section class="t-sc">
+    <div class="sec-head"><span class="sec-num">05</span><h2 class="sec-title">随色</h2><span class="sec-id">syscolor · 浅 · 机制型 · 新增</span><span class="sec-note">Apple 第 2 原则 Agency：颜色是用户的 · 示例紫</span></div>
+    <p class="rationale">中性无色相底 + <em>accent 完全取自系统强调色</em>（蓝/紫/粉/红/橙/黄/绿/石墨），运行时现算不快照：
+    文字档按 WCAG 压深到白卡 ≥4.5（textGrade 派生，黄→#8C6D00、蓝→#086FD9…）、⌘ 角标配字黑白择优（亮强调色白字全不达标，实测取黑）。
+    类型分色刻意关闭：一色纪律，色彩让位给用户。apple-design 第四轮探索（§01）被采纳。</p>
+    <div class="stage"><div class="desktop"></div><div class="shelf"><div class="bgfill"></div><div class="glowfill"></div><div class="toolbar"><div class="search"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 L14 14"/></svg><span>搜索剪贴历史…</span></div><div class="tabs"><span class="tab on">剪贴板</span><span class="tab">常用</span></div><span class="count">42 条</span></div><div class="cards" data-shelf></div><div class="hintbar"><span><b>↩</b> 粘贴 · 按住 <b>⌘</b> 全部快捷键</span></div></div></div>
+    <div class="chips">
+      <div class="chip"><span class="sw" style="background:#F2F3F5"></span><span class="nm">中性底（chroma≈0）</span><span class="hx">#F2F3F5 @.72</span></div>
+      <div class="chip"><span class="sw" style="background:linear-gradient(90deg,#0A82FF,#7D4FBE,#E85D8A,#F7821B,#62BA46)"></span><span class="nm">accent = 系统强调色</span><span class="hx">运行时读取 + textGrade 保底</span></div>
+      <div class="chip"><span class="sw" style="background:#FFFFFF"></span><span class="nm">白实卡</span><span class="hx">#FFFFFF</span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sec-head"><span class="sec-num">06</span><h2 class="sec-title">决策档案摘要</h2></div>
+    <p class="rationale">2026-08-10 皮肤评审 + 两轮三方向探索：第一轮（油印紫/玫瑰石墨/特殊色）被否——「都不太行，有没有明媚一点或者活泼一点的色系」；
+    第二轮明媚系三版获全数采纳——「都还不错，都做进来吧」；老四套优化对照稿获批——「可以直接落地」。
+    落码新增机制：<em>typeTints</em>（类型词分色，空=旧行为）、<em>accentText</em>（亮 accent 文字级深档，nil=旧行为）。
+    对比度实算与设计出处注释均在 Theme.swift 内。</p>
+    <p class="rationale">2026-08-12 设计评审补丁：三套新皮肤 hover 实测 1.01–1.04 不可辨（同晨光修复前问题），
+    分别加深至薄荷 #E6F4EB / 蜜杏 #FAEDD8 / 晨曦金 #FBEFC9（可辨比 1.11–1.14）；
+    晴日类型色语义归位（链接=天青 #076B86、邮箱=薄荷 #096344，全家族「蓝青=链接、琥珀=图片、绿=邮箱」对齐）；
+    偏好主题下拉按深/浅分组。</p>
+    <p class="rationale">2026-08-12 第三轮探索（skins-explore-v3.html）：四个空白象限各出一方向——雪莓（冷浅）/ 夜柠（暗活泼）/
+    碧潭（浓底纸卡）/ 宣纸（中性纸感），<em>宣纸被采纳落码</em>（文字对实算 5.1–14.8:1、hover 可辨比 1.12）。其余三方向存档备选。</p>
+    <p class="rationale">2026-08-12 收敛（8 → 5）：重复度评估后<em>删除 晶蓝/青提/晴日</em>——三套明媚系 shelfTint 几乎同值（#FFF9EC/#FFF7E8/#FFF8E6），
+    晴日 accent 还与晶蓝（191°）/晨光（203°）挤同一色相带；晶蓝与夜青（时名「午夜青」）同属深蓝家族。留下的五套在底色/accent/结构上完全正交。
+    被删三套色值存于 git 历史与本档案，被删 id 由 Theme.by(id:) 回退到夜青。</p>
+    <p class="rationale">2026-08-12 第四轮（apple-design 镜头，skins-explore-v4.html）：随色（Agency：跟随系统强调色）/
+    轻霜（真材质：亮超薄玻璃）/ 石墨（零色相，因深色区重复风险被否）——<em>随色、轻霜被采纳落码</em>。
+    同轮落码 Apple 语言四项：蜜柑不透明卡（浅透明不叠浅透明）、增强对比度适配（cardBorderEffective ×2.5）、
+    强透明 shelf 字重补偿（<0.6 → medium）、卡片 transform 换临界阻尼弹簧（damping 1.0 / response 0.3）。</p>
+    <p class="rationale">2026-08-12 第五次调整（7 → 5）：<em>晨光退役，轻霜继位</em>为默认浅色与「跟随系统」浅色分身
+    （浅色基本盘从近实 0.74 升级为真材质 0.55，老用户 daylight id 由 by(id:) 无感迁移到轻霜）；<em>蜜柑删除</em>。
+    终阵容：夜青 / 纯墨 / 宣纸 / 轻霜 / 随色——深浅各一基本盘 + 纸感 + 真材质 + 机制型，五套零重叠。</p>
+    <p class="rationale">2026-08-13 归档清理：过程稿（skins-explore-v3/v4.html、fluid-v1.html、panel-variants-v1.html 等）
+    已从工作区删除，全部存于 <em>git 历史</em>（本文件与 Theme.swift 注释中引用的探索稿路径按此检索）。
+    _design/ 只保留最终交付物：本总览 + skins.png + 图标源（icon-v2.html / menubar-icon-v1.png）。</p>
+  </section>
+</div>
+
+<script>
+const APPS={chrome:"conic-gradient(from 0deg,#ea4335,#fbbc05,#34a853,#4285f4,#ea4335)",
+  term:"#3a3f45",xcode:"linear-gradient(140deg,#5bc0f8,#2f6ef2)",notes:"linear-gradient(180deg,#ffd60a,#ffb800)",
+  mail:"linear-gradient(180deg,#59b6f8,#1f7ce0)"};
+const TINTS={
+  mid:{"链接":["#6FBFF5","rgba(111,191,245,.14)"],"图片":["#E8B45C","rgba(232,180,92,.14)"],"邮箱":["#6FD3A8","rgba(111,211,168,.14)"]},
+  fr:{"链接":["#1274B2","#E3F0FB"],"图片":["#8A6400","#FFF1C9"],"邮箱":["#147A5C","#DFF4EC"]},
+  xz:{"链接":["#1F5FA0","#E7EEF8"],"图片":["#8A5A28","#F6EBDD"],"邮箱":["#3A7048","#E5F1E6"]}
+};
+const CARDS=[
+  {type:"链接",time:"刚刚",app:"chrome",src:"Chrome",n:"27 字符",body:"github.com/Un1imited/pasta",cls:"link",sel:true},
+  {time:"2 分钟前",app:"term",src:"终端",n:"10 字符",body:"./build.sh",cls:"mono big"},
+  {type:"图片",time:"8 分钟前",app:"xcode",src:"Xcode",n:"1280×720",thumb:true},
+  {time:"12 分钟前",app:"notes",src:"备忘录",n:"14 字符",body:"Hello, world! 👋",cls:"big"},
+  {type:"邮箱",time:"20 分钟前",app:"mail",src:"邮件",n:"14 字符",body:"hi@example.com",cls:"mono"},
+  {time:"1 小时前",app:"term",src:"终端",n:"86 字符",body:"SELECT id, name FROM users WHERE created_at > now() - interval 7 day ORDER BY id DESC",cls:"mono"}
+];
+function card(d,tints){
+  let style="";
+  if(d.type&&tints&&tints[d.type]) style=`style="--tp-fg:${tints[d.type][0]};--tp-wash:${tints[d.type][1]}"`;
+  let h=`<div class="card${d.sel?" sel":""}" ${style}><div class="meta">`;
+  if(d.type)h+=`<span class="type">${d.type}</span>`;
+  h+=`<span>${d.time}</span><span class="appdot" style="background:${APPS[d.app]}"></span></div>`;
+  h+=d.thumb?`<div class="thumb"><i style="top:16px;width:60%"></i><i style="top:32px"></i><i style="top:46px"></i><i style="top:60px"></i><i style="top:74px;width:70%"></i><i style="top:88px"></i><i style="top:102px;width:55%"></i></div>`
+            :`<div class="body ${d.cls||""}">${d.body}</div>`;
+  h+=`<div class="foot"><span>${d.src}</span><span>${d.n}</span></div></div>`;
+  return h;
+}
+document.querySelectorAll("[data-shelf]").forEach(el=>{
+  el.innerHTML=CARDS.map(d=>card(d,TINTS[el.dataset.tints]||null)).join("");
+});
+</script>
+</body></html>
