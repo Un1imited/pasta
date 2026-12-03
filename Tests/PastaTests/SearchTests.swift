@@ -1,6 +1,13 @@
 import XCTest
 @testable import Pasta
 
+private extension ClipItem {
+    func matches(_ query: String) -> Bool {
+        let items = [self]
+        return !NativeSearchIndex(items).match(items, query: query).isEmpty
+    }
+}
+
 final class SearchTests: XCTestCase {
     // 等价类：文本/文件/OCR；中文/拼音/首字母/ASCII/标点/Unicode；512 字边界。
     func testMatchingKeepsExistingRules() {
@@ -69,7 +76,7 @@ final class SearchTests: XCTestCase {
         let items = (0..<1300).map { ClipItem(kind: .text, text: "剪贴板编号\($0)") }
         let warm = expectation(description: "预热")
         DispatchQueue.global().async {
-            items.forEach { _ = $0.pinyinIndex }
+            _ = NativeSearchIndex(items)
             warm.fulfill()
         }
         let search = ClipSearch()
@@ -79,5 +86,48 @@ final class SearchTests: XCTestCase {
             done.fulfill()
         }
         wait(for: [warm, done], timeout: 5)
+    }
+}
+
+extension SearchTests {
+    func testIncrementalSearchPreservesOrderAndReusesDeletedSlot() {
+        var image = ClipItem(kind: .image)
+        image.ocrText = "会议记录"
+        let text = ClipItem(kind: .text, text: "会议记录")
+        let file = ClipItem(kind: .file, text: "设计稿.pdf")
+        let index = NativeSearchIndex([image, text, file])
+        var view = [text, image, file]
+        index.synchronize(view)
+        XCTAssertEqual(index.match(view, query: "hyjl", order: index.historyOrder).map(\.id), [text.id, image.id])
+        image.ocrText = "发票"
+        let fresh = ClipItem(kind: .text, text: "发票")
+        view = [fresh, image, file]
+        index.synchronize(view)
+        XCTAssertTrue(index.match(view, query: "hyjl", order: index.historyOrder).isEmpty)
+        XCTAssertEqual(index.match(view, query: "fapiao", order: index.historyOrder).map(\.id), [fresh.id, image.id])
+        let pinned = [image]
+        XCTAssertEqual(index.match(pinned, query: "fp", order: index.order(for: pinned)).map(\.id), [image.id])
+        index.synchronize([])
+        XCTAssertTrue(index.match([], query: "发票", order: index.historyOrder).isEmpty)
+    }
+}
+
+extension SearchTests {
+    func testBackgroundSortAndOCRKeepBoundariesAndViewOrder() {
+        var items = (0..<130).map { _ in ClipItem(kind: .image) }
+        items[63].ocrText = "👨‍👩‍👦 发票 café"
+        items[64].ocrText = "👨‍👩‍👦 发票"
+        let index = NativeSearchIndex(items, backgroundSort: true)
+        let pinned = [items[64], items[63]]
+        let order = index.order(for: pinned)
+        for query in ["fp", "👨‍👩‍👦", "发票"] {
+            XCTAssertEqual(index.match(pinned, query: query, order: order).map(\.id), pinned.map(\.id))
+        }
+        XCTAssertTrue(index.match(items, query: "👩").isEmpty)
+        XCTAssertEqual(index.match(items, query: "CAFE\u{301}").map(\.id), [items[63].id])
+        items[63].ocrText = "会议记录"
+        index.updateOCR(items, id: items[63].id, position: 63)
+        XCTAssertEqual(index.match(items, query: "fp").map(\.id), [items[64].id])
+        XCTAssertEqual(index.match(items, query: "hyjl").map(\.id), [items[63].id])
     }
 }

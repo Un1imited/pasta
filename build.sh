@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 APP="Pasta.app"
 BIN_NAME="Pasta"
 # 版本号：release.sh 通过 PASTA_VERSION 注入，本地构建用默认值
-VERSION="${PASTA_VERSION:-1.9.1}"
+VERSION="${PASTA_VERSION:-2.0.0}"
 
 # PASTA_UNIVERSAL=1 时编通用二进制（arm64 + x86_64，兼容 Intel），用于发布
 ARCH_FLAGS=()
@@ -15,6 +15,24 @@ if [[ "${PASTA_UNIVERSAL:-0}" == "1" ]]; then
   echo "==> swift build -c release（通用二进制）"
 else
   echo "==> swift build -c release"
+fi
+mkdir -p target/native
+ARCHIVE="target/native/libpasta.a"
+NEW_ARCHIVE="$(mktemp target/native/library.XXXXXXXX)"
+trap 'rm -f "$NEW_ARCHIVE"' EXIT
+if [[ "${PASTA_UNIVERSAL:-0}" == "1" ]]; then
+  for arch in aarch64 x86_64; do
+    cargo build --release --lib --target "$arch-apple-darwin"
+  done
+  lipo -create target/{aarch64,x86_64}-apple-darwin/release/libpasta.a -output "$NEW_ARCHIVE"
+else
+  cargo build --release --lib
+  cp target/release/libpasta.a "$NEW_ARCHIVE"
+fi
+if ! cmp -s "$NEW_ARCHIVE" "$ARCHIVE"; then
+  # An archive supplied via linker flags is external to the SwiftPM source graph.
+  swift package clean
+  mv "$NEW_ARCHIVE" "$ARCHIVE"
 fi
 swift build -c release ${ARCH_FLAGS[@]+"${ARCH_FLAGS[@]}"}
 

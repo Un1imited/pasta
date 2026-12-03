@@ -79,7 +79,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         ) { [weak self] _ in
             self?.store.applyHistoryLimit()
         }
+        DragImageFiles.shared.cleanup()
         expirationTimer = Timer.scheduledTimer(withTimeInterval: 3600, repeats: true) { [weak self] _ in
+            DragImageFiles.shared.cleanup()
             self?.store.purgeExpired()
             self?.autoBackupIfDue()
         }

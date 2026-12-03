@@ -1,5 +1,5 @@
 import Foundation
-import Vision
+import RustSearch
 import ImageIO
 
 /// 图片文字识别（Vision，本地推理零网络）：识别结果进搜索索引，让截图可以按内容搜到。
@@ -18,21 +18,13 @@ enum OCRService {
                 completion(nil)
                 return
             }
-            let request = VNRecognizeTextRequest()
-            request.recognitionLevel = .accurate
-            request.recognitionLanguages = ["zh-Hans", "en-US"]
-            request.usesLanguageCorrection = true
-            let handler = VNImageRequestHandler(cgImage: cg, options: [:])
-            do {
-                try handler.perform([request])
-            } catch {
-                completion(nil)
-                return
+            var count = 0
+            let bytes = withExtendedLifetime(cg) {
+                pasta_ocr(Unmanaged.passUnretained(cg).toOpaque(), &count)
             }
-            let text = (request.results ?? [])
-                .compactMap { $0.topCandidates(1).first?.string }
-                .joined(separator: "\n")
-            completion(text.isEmpty ? nil : text)
+            guard let bytes else { completion(nil); return }
+            defer { pasta_db_release(bytes, count) }
+            completion(String(decoding: UnsafeBufferPointer(start: bytes, count: count), as: UTF8.self))
         }
     }
 }

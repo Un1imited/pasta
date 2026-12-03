@@ -487,12 +487,8 @@ final class ClipCardView: NSView {
             let t = item.text ?? ""
             return t.isEmpty ? [] : [t as NSString]
         case .image:
-            guard let data = item.imageBytes else { return [] }
-            let df = DateFormatter(); df.dateFormat = "yyyyMMdd-HHmmss"
-            let tmp = FileManager.default.temporaryDirectory
-                .appendingPathComponent("Pasta 图片 \(df.string(from: item.date)).png")
-            guard (try? data.write(to: tmp, options: .atomic)) != nil else { return [] }
-            return [tmp as NSURL]
+            guard let url = try? DragImageFiles.shared.file(for: item) else { return [] }
+            return [url as NSURL]
         }
     }
 
@@ -691,7 +687,7 @@ final class HistoryPanelController: NSObject, NSTextFieldDelegate {
     private var searchContainer: NSView!
     private var theme: Theme = .midnight
 
-    private var filtered: [ClipItem] = []
+    private var filtered = SearchResults(items: [])
     private var cardViews: [ClipCardView] = []
     private var selectedIndex = 0
     /// 下一次重建卡片时优先选中的条目（撤销删除后定位用）。
@@ -726,11 +722,18 @@ final class HistoryPanelController: NSObject, NSTextFieldDelegate {
     private let gap = Metrics.gap
     private let pad = Metrics.pad
 
+    private var searchRevision = UUID()
+    private var searchTransition: SearchTransition?
+
     init(store: ClipboardStore) {
         self.store = store
         super.init()
-        store.onChange = { [weak self] in
-            DispatchQueue.main.async { self?.refilterIfVisible() }
+        search.prepare(store.displayItems, revision: searchRevision)
+        store.onChange = { [weak self] change in
+            guard let self else { return }
+            self.searchTransition = SearchTransition(previousRevision: self.searchRevision, change: change)
+            self.searchRevision = UUID()
+            DispatchQueue.main.async { [weak self] in self?.refilterIfVisible() }
         }
         // 超大图片被丢弃：面板可见就地 toast；不可见记下，下次唤起补提示
         store.onImageTooLarge = { [weak self] bytes in
@@ -739,6 +742,10 @@ final class HistoryPanelController: NSObject, NSTextFieldDelegate {
             self.notice("图片 \(String(format: "%.0f", mb)) MB 超过 \(store.maxImageMB) MB 上限，未记入历史", duration: 5)
         }
         buildPanel()
+        store.onPersistenceFailure = { [weak self] in
+            self?.notice("历史更改未能保存，相关记录已保留", duration: 6)
+        }
+        if store.migrationFailed { notice("旧历史迁移未完成，原文件已保留，下次启动会重试", duration: 8) }
         // App 失活 → 收面板（hidesOnDeactivate 的手动版，走 hide() 正规清理路径）。
         // 300ms 宽限期：唤起瞬间的激活竞态（协作激活先拒后成 / 前台 App 短暂抢回焦点）
         // 不应把刚显示的面板收掉。
@@ -1111,7 +1118,7 @@ final class HistoryPanelController: NSObject, NSTextFieldDelegate {
 
         // 先清掉上一次的卡片内容：既避免推迟构建期间残留旧数据，
         // 也防止用户在卡片建好前回车误粘上一次的选中项。
-        filtered = []
+        filtered = SearchResults(items: [])
         selectedIndex = 0
         cardViews.forEach { $0.isHidden = true }
         countLabel.stringValue = ""
@@ -1448,7 +1455,7 @@ final class HistoryPanelController: NSObject, NSTextFieldDelegate {
 
     private func deleteSelected() {
         guard !searchPending, filtered.indices.contains(selectedIndex) else { return }
-        store.delete(id: filtered[selectedIndex].id)
+        guard store.delete(id: filtered[selectedIndex].id) else { return }
         showToast("已删除 · ⌘Z 撤销")
     }
 
@@ -1620,17 +1627,17 @@ final class HistoryPanelController: NSObject, NSTextFieldDelegate {
             ? store.items.filter { $0.pinned }.sorted { ($0.pinnedAt ?? $0.date) > ($1.pinnedAt ?? $1.date) }
             : store.displayItems
         if q.isEmpty {
-            applySearchResults(base, query: q, keepID: keepID, keepIndex: keepIndex)
+            applySearchResults(SearchResults(items: base), query: q, keepID: keepID, keepIndex: keepIndex)
         } else {
             searchPending = true
             rebuildGeneration += 1   // 输入新查询后不再补建旧结果的离屏卡片
-            search.search(base, query: q) { [weak self] result in
+            search.search(base, query: q, revision: searchRevision, pinned: showPinnedOnly, history: store.items, transition: searchTransition) { [weak self] result in
                 self?.applySearchResults(result, query: q, keepID: keepID, keepIndex: keepIndex)
             }
         }
     }
 
-    private func applySearchResults(_ result: [ClipItem], query q: String,
+    private func applySearchResults(_ result: SearchResults, query q: String,
                                     keepID: UUID?, keepIndex: Int) {
         searchPending = false
         currentQuery = q

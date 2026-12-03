@@ -40,16 +40,17 @@ struct ClipItem: Codable, Identifiable {
     }
 
     let id: UUID
-    var kind: Kind { didSet { searchIndex = ClipSearchIndex() } }
-    var text: String? { didSet { searchIndex = ClipSearchIndex() } } // file 存换行分隔的路径
+    var cachedPinyin: [String]?
+    var kind: Kind { didSet { cachedPinyin = nil } }
+    var text: String? { didSet { cachedPinyin = nil } } // file 存换行分隔的路径
     var rtfData: Data?      // text 类型的富文本版本（用于「保留格式」粘贴）
+    var storedImageByteCount: Int?
     var imageData: Data?    // image 类型的 PNG，仅运行时持有；持久化在独立文件（v2），不入 JSON
     var pinned: Bool
     var pinnedAt: Date?           // 收藏时间：常用页按它排序（位置稳定，不随重新复制扰动）
     var date: Date
     var sourceBundleID: String?   // 复制来源 App 的 bundle id（卡片右上角徽标用）
-    var ocrText: String? { didSet { searchIndex = ClipSearchIndex() } } // 图片 OCR，仅参与搜索
-    private var searchIndex = ClipSearchIndex()
+    var ocrText: String? { didSet { cachedPinyin = nil } } // 图片 OCR，仅参与搜索
 
     init(kind: Kind, text: String? = nil, rtfData: Data? = nil, imageData: Data? = nil,
          pinned: Bool = false, sourceBundleID: String? = nil) {
@@ -140,11 +141,11 @@ struct ClipItem: Codable, Identifiable {
     /// 删除该记录时清理缓存（文件删除由 ClipboardStore 负责）。
     static func purgeCaches(id: UUID) { ClipCaches.purge(id: id) }
 
-    /// 图片字节数：内存有数据直接取，否则 stat 磁盘文件（微秒级，不读内容）。
-    /// 去重判等的廉价先决条件——没有它，每复制一张新图都会把历史图片全量读盘。
+    /// 优先用内存或 SQLite 中的字节数筛选；只有元数据缺失才查询外置文件。
     var imageByteCount: Int? {
         guard kind == .image else { return nil }
         if let imageData { return imageData.count }
+        if let storedImageByteCount { return storedImageByteCount }
         let attrs = try? FileManager.default.attributesOfItem(atPath: imageFileURL.path)
         return (attrs?[.size] as? NSNumber)?.intValue
     }
@@ -156,8 +157,9 @@ struct ClipItem: Codable, Identifiable {
         case .text, .file:
             return text == other.text
         case .image:
-            guard imageByteCount == other.imageByteCount else { return false }   // 先比大小，免读盘
-            return imageBytes == other.imageBytes
+            guard let size = imageByteCount, size == other.imageByteCount else { return false }   // 先比大小，免读盘
+            guard let bytes = imageBytes else { return false }
+            return bytes == other.imageBytes
         }
     }
 
@@ -170,22 +172,6 @@ struct ClipItem: Codable, Identifiable {
             if let ocr = ocrText, !ocr.isEmpty { return "图片 image " + ocr }
             return "图片 image"
         }
-    }
-
-    /// 拼音索引（全拼 + 首字母，均小写）：CFStringTransform 系统转换，零依赖。
-    /// 汉字逐字成音节（首字母逐字取），英文词原样保留。只取前 512 字符，随记录缓存。
-    /// 多音字取系统默认读音（如「长」固定 zhang 或 chang）——可接受的已知局限。
-    var pinyinIndex: (full: String, initials: String) {
-        searchIndex.pinyin(for: searchText)
-    }
-
-    /// 面板搜索匹配：原文子串命中；查询为纯 ASCII 字母数字时叠加拼音全拼/首字母匹配
-    /// （「jtb」「jiantieban」都能找到「剪贴板」）。query 需已 lowercased。
-    func matches(_ query: String) -> Bool {
-        if searchIndex.lowercased(searchText).contains(query) { return true }
-        guard query.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber) }) else { return false }
-        let py = pinyinIndex
-        return py.full.contains(query) || py.initials.contains(query)
     }
 
     /// 列表左侧图标用的 SF Symbol 名（图片类型走缩略图，不用这个）。

@@ -1,8 +1,5 @@
-.build/
-Pasta.app/
-dist/
-*.xcodeproj
+/target/
+/.build/
+/Pasta.app/
+/dist/
 .DS_Store
-.swiftpm/
-.idea/
-.impeccable/

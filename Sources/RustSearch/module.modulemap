@@ -1,0 +1,4 @@
+module RustSearch {
+    header "search.h"
+    export *
+}
